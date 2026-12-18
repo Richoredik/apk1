@@ -52,7 +52,7 @@ jobs:
           fi
 
       - name: Build Web
-        run: flutter build web --release --base-href "/apk/"
+        run: flutter build web --release --base-href "/apk1/"
 
       - name: Push web to gh-pages
         run: |
