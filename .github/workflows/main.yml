@@ -42,29 +42,13 @@ jobs:
 
       - name: Disable Android Lint for release builds
         run: |
-          # Отключает падающий lintVitalAnalyzeRelease (баг Lint с List.removeLast())
           echo "android.lint.checkReleaseBuilds=false" >> android/gradle.properties
           echo "android.lint.abortOnError=false" >> android/gradle.properties
 
-          # Дублируем в build.gradle (Kotlin DSL и Groovy — на случай разных версий шаблона)
           if [ -f android/app/build.gradle.kts ]; then
-            python3 - <<'PY'
-import re, pathlib
-p = pathlib.Path("android/app/build.gradle.kts")
-s = p.read_text()
-if "checkReleaseBuilds" not in s:
-    s = re.sub(r'android\s*\{', 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n', s, count=1)
-    p.write_text(s)
-PY
+            sed -i 's/^android {/android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' android/app/build.gradle.kts
           elif [ -f android/app/build.gradle ]; then
-            python3 - <<'PY'
-import re, pathlib
-p = pathlib.Path("android/app/build.gradle")
-s = p.read_text()
-if "checkReleaseBuilds" not in s:
-    s = re.sub(r'android\s*\{', 'android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n', s, count=1)
-    p.write_text(s)
-PY
+            sed -i 's/^android {/android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }/' android/app/build.gradle
           fi
 
       - name: Build Web
