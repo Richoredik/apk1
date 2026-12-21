@@ -1,0 +1,66 @@
+name: Send Push
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Заголовок уведомления'
+        required: true
+        default: 'Привет'
+      body:
+        description: 'Текст уведомления'
+        required: true
+        default: 'Тестовый push из GitHub Actions'
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        run: npm install firebase-admin
+
+      - name: Write service account
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/serviceAccountKey.json"
+
+      - name: Send push to all tokens
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/serviceAccountKey.json
+          PUSH_TITLE: ${{ inputs.title }}
+          PUSH_BODY: ${{ inputs.body }}
+        run: |
+          node -e "
+          const admin = require('firebase-admin');
+          admin.initializeApp({
+            credential: admin.credential.applicationDefault(),
+            databaseURL: 'https://planning-with-ai-513dc-default-rtdb.firebaseio.com'
+          });
+          const db = admin.database();
+          (async () => {
+            const snap = await db.ref('tokens').once('value');
+            const tokens = [];
+            snap.forEach(u => { const f = u.child('fcm').val(); if (f) tokens.push(f); });
+            console.log('Токенов:', tokens.length);
+            for (const token of tokens) {
+              try {
+                await admin.messaging().send({
+                  notification: { title: process.env.PUSH_TITLE, body: process.env.PUSH_BODY },
+                  token
+                });
+                console.log('OK:', token.slice(0, 24));
+              } catch (e) { console.error('ERR:', e.message); }
+            }
+          })();
+          "
+
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/serviceAccountKey.json"
