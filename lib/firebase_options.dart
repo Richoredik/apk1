@@ -15,14 +15,16 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAVCTC7MymAiXxjGJ8oOVkYr35oqXqBy2g',
-    appId: '1:320863683462:web:26036e437c8173096be207',
-    messagingSenderId: '320863683462',
-    projectId: 'clientindex-101a3',
-    authDomain: 'clientindex-101a3.firebaseapp.com',
-    storageBucket: 'clientindex-101a3.firebasestorage.app',
-  );
+  // Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCsUXVS75BPrKnxSguiZoGs0NIhPGY9WOo",
+  authDomain: "planning-with-ai-513dc.firebaseapp.com",
+  databaseURL: "https://planning-with-ai-513dc-default-rtdb.firebaseio.com",
+  projectId: "planning-with-ai-513dc",
+  storageBucket: "planning-with-ai-513dc.firebasestorage.app",
+  messagingSenderId: "498049262142",
+  appId: "1:498049262142:web:47164b6538522edc16e76f"
+};
 
   // Для Android API-ключ и appId те же, если ты добавлял Android-приложение в Firebase.
   // Если нет — Android-сборка всё равно соберётся, но Firebase на Android работать не будет
